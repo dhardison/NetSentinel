@@ -100,7 +100,7 @@ private fun BottomDestination(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onSelected: (AppSection) -> Unit
 ) {
-    NavigationBarItem(
+        androidx.compose.material3.NavigationBarItem(
         selected = current == destination || (current == AppSection.SECURITY && destination == AppSection.DASHBOARD),
         onClick = { onSelected(destination) },
         icon = { Icon(icon, contentDescription = destination.title) },
