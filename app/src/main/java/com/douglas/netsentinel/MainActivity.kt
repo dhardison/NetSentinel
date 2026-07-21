@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.douglas.netsentinel.ui.theme.NetSentinelTheme
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.NavigationBarItem
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,11 +102,25 @@ private fun BottomDestination(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onSelected: (AppSection) -> Unit
 ) {
-        androidx.compose.material3.NavigationBarItem(
-        selected = current == destination || (current == AppSection.SECURITY && destination == AppSection.DASHBOARD),
+    NavigationBarItem(
+        selected = current == destination ||
+            (current == AppSection.SECURITY && destination == AppSection.DASHBOARD),
         onClick = { onSelected(destination) },
-        icon = { Icon(icon, contentDescription = destination.title) },
-        label = { Text(if (destination == AppSection.DASHBOARD) "Home" else destination.title) }
+        icon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = destination.title
+            )
+        },
+        label = {
+            Text(
+                if (destination == AppSection.DASHBOARD) {
+                    "Home"
+                } else {
+                    destination.title
+                }
+            )
+        }
     )
 }
 
