@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_background">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="NetSentinel" android:textStyle="bold" android:textSize="19sp" android:textColor="#FF63E67B" />
+        <TextView android:id="@+id/widget_security_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0/100" android:textStyle="bold" android:textSize="17sp" android:textColor="#FF63E67B" android:layout_marginEnd="8dp" />
+        <ImageButton android:id="@+id/widget_refresh" android:layout_width="38dp" android:layout_height="38dp" android:background="@android:color/transparent" android:src="@drawable/ic_refresh" android:contentDescription="Refresh" android:tint="#FF63E67B" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/widget_vpn_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="VPN inactive" android:textSize="17sp" android:textStyle="bold" android:textColor="#FFFFFFFF" />
+    <TextView android:id="@+id/widget_network_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Offline" android:textSize="13sp" android:textColor="#CCFFFFFF" android:layout_marginBottom="10dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/widget_wireguard_button" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:background="@drawable/widget_action_background" android:text="WireGuard" android:textStyle="bold" android:textColor="#FFFFFFFF" />
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+        <TextView android:id="@+id/widget_tailscale_button" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:background="@drawable/widget_action_background" android:text="Tailscale" android:textStyle="bold" android:textColor="#FFFFFFFF" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="5dp">
+        <TextView android:id="@+id/widget_wireguard_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="WireGuard ready" android:gravity="center" android:textColor="#B3FFFFFF" android:textSize="10sp" />
+        <TextView android:id="@+id/widget_tailscale_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tailscale ready" android:gravity="center" android:textColor="#B3FFFFFF" android:textSize="10sp" />
+    </LinearLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="10dp" android:layout_marginBottom="8dp" android:background="#4063E67B" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="IP" android:textColor="#99FFFFFF" android:textSize="12sp" />
+        <TextView android:id="@+id/widget_ip" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Unknown" android:textColor="#FFFFFFFF" android:textSize="12sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="DNS" android:textColor="#99FFFFFF" android:textSize="12sp" />
+        <TextView android:id="@+id/widget_dns" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Unknown" android:textColor="#FFFFFFFF" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_updated" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:layout_marginTop="8dp" android:text="Updated now" android:textColor="#99FFFFFF" android:textSize="10sp" />
+</LinearLayout>
