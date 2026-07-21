@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -96,7 +97,7 @@ private fun NetSentinelApp(vm: MainViewModel = viewModel()) {
 }
 
 @Composable
-private fun BottomDestination(
+private fun RowScope.BottomDestination(
     destination: AppSection,
     current: AppSection,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
