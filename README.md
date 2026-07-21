@@ -92,3 +92,8 @@ This revision applies the approved interface direction:
 - widget, tile, privacy, and setup utilities.
 
 Provider-specific status and active diagnostics remain planned work and are labeled in the UI. This source snapshot remains build-unverified until GitHub Actions succeeds.
+
+
+## v0.5.0 development slice
+
+This source revision adds active diagnostics, widget previews, provider-confidence rules, and unit tests. It remains build-unverified until GitHub Actions succeeds.

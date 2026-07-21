@@ -8,21 +8,21 @@
     android:background="@drawable/widget_background">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="NetSentinel" android:textStyle="bold" android:textSize="17sp" android:textColor="#FFFFFFFF" />
-        <ImageButton android:id="@+id/widget_refresh" android:layout_width="36dp" android:layout_height="36dp" android:background="@android:color/transparent" android:src="@drawable/ic_refresh" android:contentDescription="Refresh" android:tint="#FFFFFFFF" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="NetSentinel" android:textStyle="bold" android:textSize="17sp" android:textColor="#FF63E67B" />
+        <ImageButton android:id="@+id/widget_refresh" android:layout_width="36dp" android:layout_height="36dp" android:background="@android:color/transparent" android:src="@drawable/ic_refresh" android:contentDescription="Refresh" android:tint="#FF63E67B" />
     </LinearLayout>
 
     <TextView android:id="@+id/widget_vpn_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="VPN inactive" android:textSize="15sp" android:textStyle="bold" android:textColor="#FFFFFFFF" />
     <TextView android:id="@+id/widget_network_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Offline" android:textSize="13sp" android:textColor="#CCFFFFFF" android:layout_marginBottom="10dp" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/widget_wireguard_button" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="WG" />
+        <TextView android:id="@+id/widget_wireguard_button" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:background="@drawable/widget_action_background" android:text="WireGuard" android:textStyle="bold" android:textColor="#FFFFFFFF" />
         <Space android:layout_width="8dp" android:layout_height="1dp" />
-        <Button android:id="@+id/widget_tailscale_button" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="TS" />
+        <TextView android:id="@+id/widget_tailscale_button" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:background="@drawable/widget_action_background" android:text="Tailscale" android:textStyle="bold" android:textColor="#FFFFFFFF" />
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
-        <TextView android:id="@+id/widget_wireguard_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="WireGuard" android:gravity="center" android:textColor="#CCFFFFFF" android:textSize="11sp" />
-        <TextView android:id="@+id/widget_tailscale_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tailscale" android:gravity="center" android:textColor="#CCFFFFFF" android:textSize="11sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="5dp">
+        <TextView android:id="@+id/widget_wireguard_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="WireGuard ready" android:gravity="center" android:textColor="#B3FFFFFF" android:textSize="10sp" />
+        <TextView android:id="@+id/widget_tailscale_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tailscale ready" android:gravity="center" android:textColor="#B3FFFFFF" android:textSize="10sp" />
     </LinearLayout>
 </LinearLayout>

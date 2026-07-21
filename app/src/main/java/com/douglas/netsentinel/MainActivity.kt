@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -23,9 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import com.douglas.netsentinel.ui.theme.NetSentinelTheme
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.NavigationBarItem
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +38,7 @@ enum class AppSection(val title: String) {
     DIAGNOSTICS("Diagnostics"),
     TIMELINE("Timeline"),
     PROFILES("Profiles"),
+    WIDGETS("Widgets"),
     MORE("More")
 }
 
@@ -55,6 +54,12 @@ private fun NetSentinelApp(vm: MainViewModel = viewModel()) {
         topBar = {
             TopAppBar(
                 title = { Text(section.title, fontWeight = FontWeight.SemiBold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.primary,
+                    actionIconContentColor = MaterialTheme.colorScheme.primary
+                ),
                 navigationIcon = {
                     if (section == AppSection.SECURITY) {
                         IconButton(onClick = { section = AppSection.DASHBOARD }) {
@@ -74,7 +79,10 @@ private fun NetSentinelApp(vm: MainViewModel = viewModel()) {
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 10.dp
+            ) {
                 BottomDestination(AppSection.DASHBOARD, section, Icons.Default.Home) { section = it }
                 BottomDestination(AppSection.DIAGNOSTICS, section, Icons.Default.NetworkCheck) { section = it }
                 BottomDestination(AppSection.TIMELINE, section, Icons.Default.History) { section = it }
@@ -91,7 +99,8 @@ private fun NetSentinelApp(vm: MainViewModel = viewModel()) {
             AppSection.DIAGNOSTICS -> DiagnosticsScreen(Modifier.padding(padding), network, controller)
             AppSection.TIMELINE -> TimelineScreen(Modifier.padding(padding))
             AppSection.PROFILES -> ProfilesScreen(Modifier.padding(padding), network)
-            AppSection.MORE -> MoreScreen(Modifier.padding(padding), controller)
+            AppSection.WIDGETS -> WidgetGalleryScreen(Modifier.padding(padding), network, controller)
+            AppSection.MORE -> MoreScreen(Modifier.padding(padding), controller) { section = AppSection.WIDGETS }
         }
     }
 }
@@ -104,24 +113,10 @@ private fun RowScope.BottomDestination(
     onSelected: (AppSection) -> Unit
 ) {
     NavigationBarItem(
-        selected = current == destination ||
-            (current == AppSection.SECURITY && destination == AppSection.DASHBOARD),
+        selected = current == destination || (current == AppSection.SECURITY && destination == AppSection.DASHBOARD),
         onClick = { onSelected(destination) },
-        icon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = destination.title
-            )
-        },
-        label = {
-            Text(
-                if (destination == AppSection.DASHBOARD) {
-                    "Home"
-                } else {
-                    destination.title
-                }
-            )
-        }
+        icon = { Icon(icon, contentDescription = destination.title) },
+        label = { Text(if (destination == AppSection.DASHBOARD) "Home" else destination.title) }
     )
 }
 
@@ -135,7 +130,7 @@ private fun DashboardScreen(
     val context = LocalContext.current
     val wireGuardInstalled = remember { controller.isInstalled(VpnController.WIREGUARD_PACKAGE) }
     val tailscaleInstalled = remember { controller.isInstalled(VpnController.TAILSCALE_PACKAGE) }
-    val score = securityScore(network)
+    val score = SecurityScoring.score(network)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -300,7 +295,7 @@ private fun CurrentNetworkCard(network: NetworkSnapshot) {
 
 @Composable
 private fun SecurityCenterScreen(modifier: Modifier, network: NetworkSnapshot) {
-    val score = securityScore(network)
+    val score = SecurityScoring.score(network)
     val checks = listOf(
         SecurityCheck("VPN active", network.vpnActive, 30, "A VPN transport is detected by Android."),
         SecurityCheck("Private DNS", network.privateDnsActive, 20, "Encrypted private DNS is active when Android exposes it."),
@@ -395,13 +390,99 @@ private fun DiagnosticsOverview(modifier: Modifier, network: NetworkSnapshot) {
 
 @Composable
 private fun DiagnosticsTests(modifier: Modifier, network: NetworkSnapshot) {
-    LazyColumn(modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { NoticeCard("Active tests", "Public-IP, latency, HTTPS, IPv4/IPv6, route, and DNS-leak probes are the next diagnostics milestone.") }
-        item { TestPreview("HTTPS reachability", if (network.internetAvailable) "Ready" else "No validated Internet") }
-        item { TestPreview("DNS response timing", if (network.dnsServers.isNotEmpty()) "Resolver available" else "Resolver unknown") }
-        item { TestPreview("IPv6 availability", if (network.ipAddresses.any { it.contains(':') }) "Address detected" else "Not detected") }
-        item { TestPreview("DNS leak test", "Planned") }
-        item { Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Run all tests — coming soon") } }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var running by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<DiagnosticResult>>(emptyList()) }
+
+    LazyColumn(
+        modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            NoticeCard(
+                "Active diagnostics",
+                "These tests create a small amount of network traffic. Results describe the current connection at the time the test runs."
+            )
+        }
+
+        if (results.isEmpty()) {
+            item { TestPreview("HTTPS reachability", if (network.internetAvailable) "Ready" else "No validated Internet") }
+            item { TestPreview("DNS response timing", if (network.dnsServers.isNotEmpty()) "Resolver available" else "Resolver unknown") }
+            item { TestPreview("Public IP", "Ready") }
+            item { TestPreview("IPv4 / IPv6", "Local address inspection") }
+        } else {
+            items(results) { result ->
+                DiagnosticResultCard(result)
+            }
+        }
+
+        item {
+            Button(
+                onClick = {
+                    running = true
+                    scope.launch {
+                        results = DiagnosticsEngine.runAll(context.applicationContext, network)
+                        running = false
+                        EventHistory.record(
+                            context,
+                            "Diagnostics completed",
+                            "${results.count { it.success }} of ${results.size} tests passed"
+                        )
+                    }
+                },
+                enabled = !running && network.internetAvailable,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (running) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Running tests…")
+                } else {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Run all tests")
+                }
+            }
+        }
+
+        item {
+            NoticeCard(
+                "DNS leak testing",
+                "The current DNS test measures resolver response time and displays Android's configured resolvers. A controlled resolver-based leak test remains a later milestone."
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiagnosticResultCard(result: DiagnosticResult) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                if (result.success) Icons.Default.CheckCircle else Icons.Default.Warning,
+                contentDescription = null,
+                tint = if (result.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(result.name, fontWeight = FontWeight.SemiBold)
+                Text(result.summary, style = MaterialTheme.typography.bodyMedium)
+                result.detail?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            result.durationMs?.let {
+                Text("${it} ms", style = MaterialTheme.typography.labelMedium)
+            }
+        }
     }
 }
 
@@ -523,11 +604,132 @@ private fun ProfileCard(name: String, trust: String, rule: String, icon: android
 }
 
 @Composable
-private fun MoreScreen(modifier: Modifier, controller: VpnController) {
+private fun WidgetGalleryScreen(
+    modifier: Modifier,
+    network: NetworkSnapshot,
+    controller: VpnController
+) {
+    val context = LocalContext.current
+    val score = SecurityScoring.score(network)
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Text(
+                "Home-screen widgets",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "NetSentinel automatically selects a layout based on the space provided by your launcher.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        item {
+            WidgetPreviewCard(
+                title = "Compact",
+                subtitle = "VPN and Internet status with refresh",
+                rows = listOf(
+                    "VPN" to if (network.vpnActive) "Active" else "Inactive",
+                    "Internet" to if (network.internetAvailable) "Reachable" else "Unavailable"
+                )
+            )
+        }
+        item {
+            WidgetPreviewCard(
+                title = "Medium",
+                subtitle = "Adds WireGuard and Tailscale actions",
+                rows = listOf(
+                    "WireGuard" to if (controller.isInstalled(VpnController.WIREGUARD_PACKAGE)) "Available" else "Not installed",
+                    "Tailscale" to if (controller.isInstalled(VpnController.TAILSCALE_PACKAGE)) "Available" else "Not installed",
+                    "VPN" to if (network.vpnActive) "Active" else "Inactive"
+                )
+            )
+        }
+        item {
+            WidgetPreviewCard(
+                title = "Large",
+                subtitle = "Network health, security score, IP, and DNS",
+                rows = listOf(
+                    "Security score" to "$score/100",
+                    "IP address" to (network.ipAddresses.firstOrNull() ?: "Unknown"),
+                    "DNS" to (network.dnsServers.firstOrNull() ?: "Unknown"),
+                    "Transport" to network.transport
+                )
+            )
+        }
+        item {
+            Button(
+                onClick = {
+                    NetSentinelWidget.updateAll(context)
+                    Toast.makeText(
+                        context,
+                        "Widget data refreshed. Add NetSentinel from your launcher's Widgets menu.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Widgets, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Refresh widget data")
+            }
+        }
+        item {
+            NoticeCard(
+                "Add the widget",
+                "Long-press an empty area of your Android home screen, choose Widgets, find NetSentinel, then drag it to the home screen. Resize it to switch layouts."
+            )
+        }
+    }
+}
+
+@Composable
+private fun WidgetPreviewCard(
+    title: String,
+    subtitle: String,
+    rows: List<Pair<String, String>>
+) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Icon(
+                        Icons.Default.Shield,
+                        contentDescription = null,
+                        modifier = Modifier.padding(9.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            HorizontalDivider()
+            rows.forEach { (label, value) ->
+                StatusRow(label, value)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreScreen(modifier: Modifier, controller: VpnController, openWidgets: () -> Unit) {
     val context = LocalContext.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Tools and setup", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-        item { UtilityCard("Home-screen widgets", "Add status and provider actions to your launcher.", Icons.Default.Widgets) { NetSentinelWidget.updateAll(context) } }
+        item { UtilityCard("Home-screen widgets", "Preview compact, medium, and large layouts and open setup guidance.", Icons.Default.Widgets, openWidgets) }
         item { UtilityCard("Quick Settings tiles", "Add WireGuard and Tailscale controls from Android Quick Settings.", Icons.Default.ToggleOn) { QuickTileUpdater.request(context) } }
         item { UtilityCard("Android VPN settings", "Review always-on VPN and installed provider configuration.", Icons.Default.Settings, controller::openVpnSettings) }
         item { UtilityCard("Privacy", "Network history stays local in the current implementation.", Icons.Default.PrivacyTip) {} }
@@ -599,17 +801,6 @@ private fun StatusRow(label: String, value: String, modifier: Modifier = Modifie
         Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
     }
-}
-
-private fun securityScore(network: NetworkSnapshot): Int {
-    var score = 0
-    if (network.vpnActive) score += 30
-    if (network.privateDnsActive) score += 20
-    if (network.internetAvailable) score += 20
-    if (network.dnsServers.isNotEmpty()) score += 10
-    if (network.ipAddresses.isNotEmpty()) score += 10
-    if (network.transport != "Offline" && network.transport != "Other") score += 10
-    return score.coerceIn(0, 100)
 }
 
 private fun scoreLabel(score: Int): String = when {

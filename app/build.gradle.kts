@@ -12,8 +12,8 @@ android {
         applicationId = "com.douglas.netsentinel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.0-ui-preview"
+        versionCode = 9
+        versionName = "0.5.0-diagnostics-gallery"
     }
 
     buildFeatures { compose = true }
@@ -41,5 +41,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
