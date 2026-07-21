@@ -2,43 +2,71 @@ package com.douglas.netsentinel
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.LinkProperties
 import android.net.NetworkCapabilities
+import java.net.Inet4Address
+import java.net.Inet6Address
 
 object NetworkStateReader {
     fun read(context: Context): NetworkSnapshot {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         val networks = connectivity.allNetworks
-        val vpnNetwork = networks.firstOrNull { network ->
+
+        fun caps(network: android.net.Network): NetworkCapabilities? =
             connectivity.getNetworkCapabilities(network)
-                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+
+        val vpnNetwork = networks.firstOrNull { caps(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }
+        val physicalNetwork = networks.firstOrNull { network ->
+            val c = caps(network) ?: return@firstOrNull false
+            !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) && (
+                c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                    c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                )
         }
+
         val active = connectivity.activeNetwork
-        val capabilities = active?.let(connectivity::getNetworkCapabilities)
-        val links = (vpnNetwork ?: active)?.let(connectivity::getLinkProperties)
+        val activeCaps = active?.let(::caps)
+        val physicalCaps = physicalNetwork?.let(::caps) ?: activeCaps
+        val physicalLinks = (physicalNetwork ?: active)?.let(connectivity::getLinkProperties)
+        val vpnLinks = vpnNetwork?.let(connectivity::getLinkProperties)
 
         val transport = when {
-            capabilities == null -> "Offline"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Cellular"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+            activeCaps == null && physicalCaps == null -> "Offline"
+            physicalCaps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+            physicalCaps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Cellular"
+            physicalCaps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> "Ethernet"
+            activeCaps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true -> "VPN"
             else -> "Other"
         }
 
+        // Prefer the VPN link's DNS/private-DNS when a tunnel is up (it owns resolution),
+        // but keep addressing/interface details from the physical link.
+        val dnsLinks = vpnLinks ?: physicalLinks
+
         return NetworkSnapshot(
-            internetAvailable = capabilities?.hasCapability(
-                NetworkCapabilities.NET_CAPABILITY_VALIDATED
-            ) == true,
+            internetAvailable = activeCaps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true,
             vpnActive = vpnNetwork != null,
             transport = transport,
-            interfaceName = links?.interfaceName,
-            ipAddresses = links?.linkAddresses
-                ?.mapNotNull { it.address.hostAddress }
-                .orEmpty(),
-            dnsServers = links?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
-            mtu = links?.mtu?.takeIf { it > 0 },
-            privateDnsActive = links?.isPrivateDnsActive == true,
-            privateDnsServer = links?.privateDnsServerName
+            interfaceName = physicalLinks?.interfaceName,
+            ipv4Address = physicalLinks.firstAddress { it is Inet4Address },
+            ipv6Address = physicalLinks.firstAddress { it is Inet6Address && !it.isLinkLocalAddress },
+            gateway = physicalLinks?.routes
+                ?.firstOrNull { it.destination.prefixLength == 0 && it.gateway != null && it.gateway !is Inet6Address }
+                ?.gateway?.hostAddress,
+            dnsServers = dnsLinks?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
+            mtu = physicalLinks?.mtu?.takeIf { it > 0 },
+            privateDnsActive = dnsLinks?.isPrivateDnsActive == true,
+            privateDnsServer = dnsLinks?.privateDnsServerName,
+            vpnInterface = vpnLinks?.interfaceName,
+            vpnMtu = vpnLinks?.mtu?.takeIf { it > 0 }
         )
     }
+
+    private fun LinkProperties?.firstAddress(predicate: (java.net.InetAddress) -> Boolean): String? =
+        this?.linkAddresses
+            ?.map { it.address }
+            ?.firstOrNull(predicate)
+            ?.hostAddress
+            ?.substringBefore('%')
 }

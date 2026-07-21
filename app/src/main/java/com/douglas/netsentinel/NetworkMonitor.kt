@@ -15,12 +15,18 @@ data class NetworkSnapshot(
     val vpnActive: Boolean = false,
     val transport: String = "Offline",
     val interfaceName: String? = null,
-    val ipAddresses: List<String> = emptyList(),
+    val ipv4Address: String? = null,
+    val ipv6Address: String? = null,
+    val gateway: String? = null,
     val dnsServers: List<String> = emptyList(),
     val mtu: Int? = null,
     val privateDnsActive: Boolean = false,
-    val privateDnsServer: String? = null
-)
+    val privateDnsServer: String? = null,
+    val vpnInterface: String? = null,
+    val vpnMtu: Int? = null
+) {
+    val ipAddresses: List<String> get() = listOfNotNull(ipv4Address, ipv6Address)
+}
 
 class NetworkMonitor(private val context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)

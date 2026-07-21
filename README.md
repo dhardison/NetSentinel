@@ -79,16 +79,17 @@ README.md
 
 A Gradle wrapper is not required by the hosted workflow because the workflow installs Gradle 8.11.1 explicitly. Android Studio can also import and build the project normally.
 
-## 0.3.0 UI preview
+## 0.4.0
 
-This revision applies the approved interface direction:
+This revision matches the NetSentinel ops-dashboard mockup:
 
-- five-section bottom navigation;
-- redesigned dashboard and provider cards;
-- explainable Security Center score;
-- diagnostics Overview, Tests, and Tools tabs;
-- enhanced connection timeline;
-- network profile concepts;
-- widget, tile, privacy, and setup utilities.
+- dark navy theme with signal-green and link-blue accents;
+- "All Systems Operational" status banner;
+- WireGuard and Tailscale provider cards with toggles;
+- Security Score card with trend sparkline, plus a Security Center ring gauge and explainable score breakdown (VPN, Private DNS, validation, leak check, IPv6/Wi-Fi penalties);
+- Current Network card with IPv4/IPv6, gateway, DNS, and Private DNS;
+- working diagnostics: DNS timing, HTTPS reachability, TCP latency, public IP (with copy), IPv6 availability, and a heuristic DNS-leak check — individually or via Run All Tests;
+- timeline with event filtering and per-event status colors;
+- shield/lock/wifi adaptive launcher icon (with themed monochrome variant).
 
-Provider-specific status and active diagnostics remain planned work and are labeled in the UI. This source snapshot remains build-unverified until GitHub Actions succeeds.
+Provider-specific tunnel attribution remains planned work and is labeled in the UI.

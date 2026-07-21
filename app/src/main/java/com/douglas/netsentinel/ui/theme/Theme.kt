@@ -1,46 +1,55 @@
 package com.douglas.netsentinel.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+
+// NetSentinel brand palette — deep navy surfaces, signal green primary, link blue accent.
+val SignalGreen = Color(0xFF3DDC84)
+val OnSignalGreen = Color(0xFF04270F)
+val LinkBlue = Color(0xFF3E8BFF)
+val WarnAmber = Color(0xFFF5A623)
+val AlertRed = Color(0xFFEF5350)
+val NightBackground = Color(0xFF050D17)
+val NightSurface = Color(0xFF0B1622)
+val NightSurfaceHigh = Color(0xFF122334)
+val NightOutline = Color(0xFF1E3248)
+val TextPrimary = Color(0xFFE8F1F8)
+val TextSecondary = Color(0xFF8CA3B8)
 
 private val NetSentinelDark = darkColorScheme(
-    primary = Color(0xFF6DDB8A),
-    onPrimary = Color(0xFF003917),
-    primaryContainer = Color(0xFF005226),
+    primary = SignalGreen,
+    onPrimary = OnSignalGreen,
+    primaryContainer = Color(0xFF0E3B22),
     onPrimaryContainer = Color(0xFF91F7A9),
-    secondary = Color(0xFF64B5F6),
-    secondaryContainer = Color(0xFF123B59),
-    background = Color(0xFF07121B),
-    surface = Color(0xFF0D1B25),
-    surfaceVariant = Color(0xFF1A2A35),
-    error = Color(0xFFFFB4AB)
+    secondary = LinkBlue,
+    onSecondary = Color(0xFF04182E),
+    secondaryContainer = Color(0xFF12304F),
+    onSecondaryContainer = Color(0xFFBBD8FF),
+    tertiary = WarnAmber,
+    onTertiary = Color(0xFF2B1D00),
+    tertiaryContainer = Color(0xFF3D2E08),
+    onTertiaryContainer = Color(0xFFFFDFA0),
+    background = NightBackground,
+    onBackground = TextPrimary,
+    surface = NightSurface,
+    onSurface = TextPrimary,
+    surfaceVariant = NightSurfaceHigh,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainer = NightSurface,
+    surfaceContainerHigh = NightSurfaceHigh,
+    surfaceContainerLow = Color(0xFF081220),
+    outline = NightOutline,
+    outlineVariant = NightOutline,
+    error = AlertRed,
+    onError = Color(0xFF330A08),
+    errorContainer = Color(0xFF4A1210),
+    onErrorContainer = Color(0xFFFFB4AB)
 )
 
-private val NetSentinelLight = lightColorScheme(
-    primary = Color(0xFF006D32),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF8CF6A6),
-    secondary = Color(0xFF1565C0),
-    secondaryContainer = Color(0xFFD4E5FF)
-)
-
+// The NetSentinel interface is dark by design, matching the ops-dashboard mockup.
 @Composable
 fun NetSentinelTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val dark = isSystemInDarkTheme()
-    val colors = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && dark -> dynamicDarkColorScheme(context)
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !dark -> dynamicLightColorScheme(context)
-        dark -> NetSentinelDark
-        else -> NetSentinelLight
-    }
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = NetSentinelDark, content = content)
 }

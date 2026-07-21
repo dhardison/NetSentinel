@@ -56,6 +56,9 @@ object EventHistory {
         DateFormat.SHORT
     ).format(Date(timestamp))
 
+    fun formattedClock(timestamp: Long): String =
+        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(timestamp))
+
     private fun save(context: Context, events: List<TimelineEvent>) {
         val array = JSONArray()
         events.forEach { event ->
