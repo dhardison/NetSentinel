@@ -78,3 +78,17 @@ README.md
 ```
 
 A Gradle wrapper is not required by the hosted workflow because the workflow installs Gradle 8.11.1 explicitly. Android Studio can also import and build the project normally.
+
+## 0.3.0 UI preview
+
+This revision applies the approved interface direction:
+
+- five-section bottom navigation;
+- redesigned dashboard and provider cards;
+- explainable Security Center score;
+- diagnostics Overview, Tests, and Tools tabs;
+- enhanced connection timeline;
+- network profile concepts;
+- widget, tile, privacy, and setup utilities.
+
+Provider-specific status and active diagnostics remain planned work and are labeled in the UI. This source snapshot remains build-unverified until GitHub Actions succeeds.
