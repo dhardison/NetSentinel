@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="12dp"
+    android:background="@drawable/widget_bg">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_shield_small" android:contentDescription="NetSentinel" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="NetSentinel" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFE8F1F8" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/widget_ring" android:layout_width="76dp" android:layout_height="76dp" android:layout_gravity="center" android:contentDescription="Security score" />
+        <TextView android:id="@+id/widget_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="92" android:textSize="20sp" android:fontFamily="@font/oxanium_bold" android:textColor="#FFE8F1F8" />
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/widget_glance_pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/pill_ok_bg">
+        <ImageView android:id="@+id/widget_glance_dot" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/dot_on" android:contentDescription="VPN state" />
+        <TextView android:id="@+id/widget_glance_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="VPN · Tailscale" android:textSize="11sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF3DDC84" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

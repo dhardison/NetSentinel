@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:background="@drawable/widget_bg">
+
+    <ImageView android:id="@+id/widget_pill_dot" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/dot_on" android:contentDescription="VPN state" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/widget_pill_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tailscale" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#FFE8F1F8" android:maxLines="1" />
+        <TextView android:id="@+id/widget_pill_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="connected" android:textSize="10sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF3DDC84" android:maxLines="1" />
+    </LinearLayout>
+
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_shield_small" android:contentDescription="NetSentinel" />
+</LinearLayout>

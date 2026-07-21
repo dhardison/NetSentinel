@@ -52,6 +52,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
             EventHistory.record(getApplication(), "Diagnostics run", "All network tests completed")
+            DiagnosticsCache.save(getApplication(), _diagnostics.value)
+            NetSentinelWidget.updateAll(getApplication())
         }
     }
 

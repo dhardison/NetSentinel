@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.douglas.netsentinel.ui.theme.AlertRed
+import com.douglas.netsentinel.ui.theme.DataFont
 import com.douglas.netsentinel.ui.theme.LinkBlue
 import com.douglas.netsentinel.ui.theme.NetSentinelTheme
 import com.douglas.netsentinel.ui.theme.SignalGreen
@@ -311,6 +312,7 @@ private fun SecurityScoreCard(score: Int, trend: List<Int>, onClick: () -> Unit)
                         Text(
                             "$score",
                             style = MaterialTheme.typography.displayMedium,
+                            fontFamily = DataFont,
                             fontWeight = FontWeight.Bold,
                             color = scoreColor(score)
                         )
@@ -463,8 +465,8 @@ private fun ScoreRing(score: Int, modifier: Modifier = Modifier) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$score", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text("/100", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text("$score", style = MaterialTheme.typography.displaySmall, fontFamily = DataFont, fontWeight = FontWeight.Bold)
+            Text("/100", style = MaterialTheme.typography.bodySmall, fontFamily = DataFont, color = TextSecondary)
         }
     }
 }
@@ -670,6 +672,7 @@ private fun DiagRow(
                 value,
                 color = valueColor,
                 style = MaterialTheme.typography.bodyMedium,
+                fontFamily = DataFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1.4f),
@@ -717,7 +720,7 @@ private fun TestCard(title: String, detail: String, result: TestResult?, running
                 Text(title, fontWeight = FontWeight.SemiBold)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 if (result != null) {
-                    Text(result.value, style = MaterialTheme.typography.bodySmall, color = result.tintOr(TextSecondary), fontWeight = FontWeight.SemiBold)
+                    Text(result.value, style = MaterialTheme.typography.bodySmall, fontFamily = DataFont, color = result.tintOr(TextSecondary), fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -802,6 +805,7 @@ private fun TimelineEventCard(event: TimelineEvent) {
             Text(
                 EventHistory.formattedClock(event.timestamp),
                 style = MaterialTheme.typography.labelMedium,
+                fontFamily = DataFont,
                 color = TextSecondary,
                 modifier = Modifier.width(64.dp).padding(top = 8.dp)
             )
@@ -984,6 +988,7 @@ private fun StatusRow(label: String, value: String, valueColor: Color = Material
             color = valueColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            fontFamily = DataFont,
             fontWeight = FontWeight.Medium,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(start = 16.dp)

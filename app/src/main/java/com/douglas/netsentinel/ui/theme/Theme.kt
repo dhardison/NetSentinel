@@ -4,6 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.douglas.netsentinel.R
+
+// Oxanium is the "data voice": scores, addresses, timings, and clocks —
+// fixed-width digits keep columns stable without a monospace look.
+val DataFont = FontFamily(
+    Font(R.font.oxanium_regular, FontWeight.Normal),
+    Font(R.font.oxanium_semibold, FontWeight.SemiBold),
+    Font(R.font.oxanium_bold, FontWeight.Bold)
+)
 
 // NetSentinel brand palette — deep navy surfaces, signal green primary, link blue accent.
 val SignalGreen = Color(0xFF3DDC84)

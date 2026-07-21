@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:background="@drawable/widget_bg">
+
+    <LinearLayout android:layout_width="92dp" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
+        <FrameLayout android:layout_width="84dp" android:layout_height="84dp">
+            <ImageView android:id="@+id/widget_ring" android:layout_width="84dp" android:layout_height="84dp" android:contentDescription="Security score" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/widget_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="92" android:textSize="22sp" android:fontFamily="@font/oxanium_bold" android:textColor="#FFE8F1F8" android:includeFontPadding="false" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SCORE" android:textSize="8sp" android:letterSpacing="0.1" android:fontFamily="@font/oxanium_regular" android:textColor="#FF5A7186" android:includeFontPadding="false" />
+            </LinearLayout>
+        </FrameLayout>
+        <TextView android:id="@+id/widget_score_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Very Good" android:textSize="10sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF8CA3B8" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical" android:gravity="center_vertical">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_shield_small" android:contentDescription="NetSentinel" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="NetSentinel" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFE8F1F8" />
+            <ImageButton android:id="@+id/widget_refresh" android:layout_width="28dp" android:layout_height="28dp" android:background="@android:color/transparent" android:src="@drawable/ic_refresh" android:tint="#FF5A7186" android:contentDescription="Refresh" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/widget_wireguard_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:padding="5dp" android:background="@drawable/chip_wg_bg" android:src="@drawable/ic_lock" android:tint="#FFEF5350" android:contentDescription="WireGuard" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:text="WireGuard" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#FFE8F1F8" />
+            <TextView android:id="@+id/widget_wg_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:layout_marginEnd="8dp" android:text="off" android:textSize="11sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF8CA3B8" android:maxLines="1" android:ellipsize="end" />
+            <ImageView android:id="@+id/widget_wg_dot" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/dot_off" android:contentDescription="WireGuard state" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/widget_tailscale_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:padding="5dp" android:background="@drawable/chip_ts_bg" android:src="@drawable/ic_tailscale" android:tint="#FF3E8BFF" android:contentDescription="Tailscale" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:text="Tailscale" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#FFE8F1F8" />
+            <TextView android:id="@+id/widget_ts_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:layout_marginEnd="8dp" android:text="off" android:textSize="11sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF8CA3B8" android:maxLines="1" android:ellipsize="end" />
+            <ImageView android:id="@+id/widget_ts_dot" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/dot_off" android:contentDescription="Tailscale state" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="@drawable/widget_hairline" android:orientation="horizontal" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/widget_net_transport" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Wi-Fi" android:textSize="11sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF3E8BFF" />
+            <TextView android:id="@+id/widget_net_ip" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:text="—" android:textSize="11sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF8CA3B8" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/widget_updated" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="10sp" android:fontFamily="@font/oxanium_regular" android:textColor="#FF5A7186" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

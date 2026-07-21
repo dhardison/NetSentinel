@@ -14,7 +14,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 controller.launch(VpnController.WIREGUARD_PACKAGE) || run { controller.openVpnSettings(); true }
             }
             NetSentinelWidget.ACTION_TAILSCALE -> {
-                val enable = !state.vpnActive
+                val enable = !state.tailscaleActive
                 controller.setTailscaleEnabled(enable)
                 EventHistory.record(context, "Tailscale action", if (enable) "Connect requested" else "Disconnect requested")
             }
