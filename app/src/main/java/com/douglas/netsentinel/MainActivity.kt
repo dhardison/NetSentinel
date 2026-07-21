@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -132,7 +133,14 @@ private fun RowScope.BottomDestination(
             indicatorColor = MaterialTheme.colorScheme.secondaryContainer
         ),
         icon = { Icon(icon, contentDescription = destination.title) },
-        label = { Text(if (destination == AppSection.DASHBOARD) "Home" else destination.title) }
+        label = {
+            Text(
+                if (destination == AppSection.DASHBOARD) "Home" else destination.title,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     )
 }
 
@@ -165,10 +173,11 @@ private fun DashboardScreen(
             ProviderCard(
                 title = "WireGuard",
                 installed = wireGuardInstalled,
-                active = network.vpnActive,
+                active = network.wireGuardLikely,
                 statusLine = when {
                     !wireGuardInstalled -> "Not installed"
-                    network.vpnActive -> "Connected"
+                    network.wireGuardLikely -> "Connected"
+                    network.tailscaleActive -> "Disconnected (Tailscale owns the tunnel)"
                     else -> "Disconnected"
                 },
                 iconTint = AlertRed
@@ -184,15 +193,15 @@ private fun DashboardScreen(
             ProviderCard(
                 title = "Tailscale",
                 installed = tailscaleInstalled,
-                active = network.vpnActive,
+                active = network.tailscaleActive,
                 statusLine = when {
                     !tailscaleInstalled -> "Not installed"
-                    network.vpnActive -> "Connected"
+                    network.tailscaleActive -> "Connected  ${network.vpnAddresses.firstOrNull { it.startsWith("100.") }.orEmpty()}"
                     else -> "Disconnected"
                 },
                 iconTint = LinkBlue
             ) {
-                if (!controller.setTailscaleEnabled(!network.vpnActive)) {
+                if (!controller.setTailscaleEnabled(!network.tailscaleActive)) {
                     Toast.makeText(context, "Tailscale is not installed", Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(context, "Tailscale action requested", Toast.LENGTH_SHORT).show()
@@ -314,7 +323,7 @@ private fun SecurityScoreCard(score: Int, trend: List<Int>, onClick: () -> Unit)
                     }
                     Text(SecurityModel.label(score), color = scoreColor(score), fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Your network is secure with minor issues",
+                        SecurityModel.summary(score),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -512,7 +521,13 @@ private fun DiagnosticsScreen(
         TabRow(
             selectedTabIndex = tab,
             containerColor = MaterialTheme.colorScheme.background,
-            contentColor = LinkBlue
+            contentColor = LinkBlue,
+            indicator = { positions ->
+                TabRowDefaults.SecondaryIndicator(
+                    Modifier.tabIndicatorOffset(positions[tab]),
+                    color = LinkBlue
+                )
+            }
         ) {
             tabs.forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
@@ -849,7 +864,13 @@ private fun ProfileCard(name: String, trust: String, rule: String, icon: ImageVe
                 Text(name, fontWeight = FontWeight.SemiBold)
                 Text(rule, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
-            AssistChip(onClick = {}, label = { Text(trust) })
+            val chipTint = if (trust == "Trusted") SignalGreen else LinkBlue
+            AssistChip(
+                onClick = {},
+                label = { Text(trust) },
+                colors = AssistChipDefaults.assistChipColors(labelColor = chipTint),
+                border = BorderStroke(1.dp, chipTint.copy(alpha = 0.4f))
+            )
         }
     }
 }
@@ -857,12 +878,50 @@ private fun ProfileCard(name: String, trust: String, rule: String, icon: ImageVe
 @Composable
 private fun MoreScreen(modifier: Modifier, controller: VpnController) {
     val context = LocalContext.current
+    var showPrivacy by remember { mutableStateOf(false) }
+
+    if (showPrivacy) {
+        AlertDialog(
+            onDismissRequest = { showPrivacy = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            icon = { Icon(Icons.Default.PrivacyTip, null, tint = SignalGreen) },
+            title = { Text("Privacy") },
+            text = {
+                Text(
+                    "100% local processing — status, scores, and the timeline are computed on this device and stored only in app-private storage.\n\n" +
+                        "No analytics or tracking of any kind.\n\n" +
+                        "Diagnostics tests are the only network activity NetSentinel initiates: probes to cloudflare.com, 8.8.8.8, and ipify.org, run only when you tap a test button. Results stay on the device."
+                )
+            },
+            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text("Close") } }
+        )
+    }
+
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Tools and Setup", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-        item { UtilityCard("Home-screen widgets", "Add status and provider actions to your launcher.", Icons.Default.Widgets) { NetSentinelWidget.updateAll(context) } }
-        item { UtilityCard("Quick Settings tiles", "Add WireGuard and Tailscale controls from Android Quick Settings.", Icons.Default.ToggleOn) { QuickTileUpdater.request(context) } }
+        item {
+            UtilityCard("Add home-screen widget", "Pin the NetSentinel status widget to your launcher.", Icons.Default.Widgets) {
+                val manager = android.appwidget.AppWidgetManager.getInstance(context)
+                val pinned = manager.isRequestPinAppWidgetSupported &&
+                    manager.requestPinAppWidget(
+                        android.content.ComponentName(context, NetSentinelWidget::class.java),
+                        null,
+                        null
+                    )
+                if (!pinned) {
+                    Toast.makeText(context, "Long-press your home screen → Widgets → NetSentinel", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        item {
+            UtilityCard("Add Quick Settings tiles", "Add WireGuard and Tailscale controls to the notification shade.", Icons.Default.ToggleOn) {
+                if (!QuickTileUpdater.requestAddTiles(context)) {
+                    Toast.makeText(context, "Open Quick Settings, tap edit (✎), and drag in the NetSentinel tiles", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
         item { UtilityCard("Android VPN settings", "Review always-on VPN and installed provider configuration.", Icons.Default.Settings, controller::openVpnSettings) }
-        item { UtilityCard("Privacy", "100% local processing. No analytics or tracking. Your data never leaves this device.", Icons.Default.PrivacyTip) {} }
+        item { UtilityCard("Privacy", "100% local processing. No analytics or tracking. Your data never leaves this device.", Icons.Default.PrivacyTip) { showPrivacy = true } }
         item { NoticeCard("NetSentinel", "Know your network. Protect your privacy. Open source and privacy-first.") }
     }
 }

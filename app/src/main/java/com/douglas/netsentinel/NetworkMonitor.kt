@@ -23,9 +23,20 @@ data class NetworkSnapshot(
     val privateDnsActive: Boolean = false,
     val privateDnsServer: String? = null,
     val vpnInterface: String? = null,
-    val vpnMtu: Int? = null
+    val vpnMtu: Int? = null,
+    val vpnAddresses: List<String> = emptyList()
 ) {
     val ipAddresses: List<String> get() = listOfNotNull(ipv4Address, ipv6Address)
+
+    // Tailscale assigns addresses from the CGNAT range 100.64.0.0/10, which no
+    // sane WireGuard config uses — a reliable heuristic for attributing the tunnel.
+    val tailscaleActive: Boolean
+        get() = vpnActive && vpnAddresses.any { ip ->
+            ip.startsWith("100.") &&
+                ip.split(".").getOrNull(1)?.toIntOrNull()?.let { it in 64..127 } == true
+        }
+
+    val wireGuardLikely: Boolean get() = vpnActive && !tailscaleActive
 }
 
 class NetworkMonitor(private val context: Context) {

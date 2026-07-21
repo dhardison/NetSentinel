@@ -59,7 +59,10 @@ object NetworkStateReader {
             privateDnsActive = dnsLinks?.isPrivateDnsActive == true,
             privateDnsServer = dnsLinks?.privateDnsServerName,
             vpnInterface = vpnLinks?.interfaceName,
-            vpnMtu = vpnLinks?.mtu?.takeIf { it > 0 }
+            vpnMtu = vpnLinks?.mtu?.takeIf { it > 0 },
+            vpnAddresses = vpnLinks?.linkAddresses
+                ?.mapNotNull { it.address.hostAddress?.substringBefore('%') }
+                .orEmpty()
         )
     }
 

@@ -33,10 +33,26 @@ class NetSentinelWidget : AppWidgetProvider() {
             val state = NetworkStateReader.read(context)
             val controller = VpnController(context)
             return RemoteViews(context.packageName, R.layout.widget_netsentinel).apply {
-                setTextViewText(R.id.widget_vpn_status, if (state.vpnActive) "VPN active" else "VPN inactive")
+                val vpnLabel = when {
+                    state.tailscaleActive -> "Tailscale active"
+                    state.wireGuardLikely -> "VPN active"
+                    else -> "VPN inactive"
+                }
+                setTextViewText(R.id.widget_vpn_status, vpnLabel)
+                setTextColor(R.id.widget_vpn_status, if (state.vpnActive) 0xFF3DDC84.toInt() else 0xFF8CA3B8.toInt())
                 setTextViewText(R.id.widget_network_status, "${state.transport} • ${if (state.internetAvailable) "Online" else "Offline"}")
-                setTextViewText(R.id.widget_wireguard_status, if (controller.isInstalled(VpnController.WIREGUARD_PACKAGE)) "WireGuard" else "WG missing")
-                setTextViewText(R.id.widget_tailscale_status, if (controller.isInstalled(VpnController.TAILSCALE_PACKAGE)) "Tailscale" else "TS missing")
+                setTextViewText(
+                    R.id.widget_wireguard_status,
+                    if (controller.isInstalled(VpnController.WIREGUARD_PACKAGE)) {
+                        if (state.wireGuardLikely) "WireGuard • on" else "WireGuard • off"
+                    } else "WG missing"
+                )
+                setTextViewText(
+                    R.id.widget_tailscale_status,
+                    if (controller.isInstalled(VpnController.TAILSCALE_PACKAGE)) {
+                        if (state.tailscaleActive) "Tailscale • on" else "Tailscale • off"
+                    } else "TS missing"
+                )
                 setOnClickPendingIntent(R.id.widget_wireguard_button, actionIntent(context, ACTION_WIREGUARD, 11))
                 setOnClickPendingIntent(R.id.widget_tailscale_button, actionIntent(context, ACTION_TAILSCALE, 12))
                 setOnClickPendingIntent(R.id.widget_refresh, actionIntent(context, ACTION_REFRESH, 13))
